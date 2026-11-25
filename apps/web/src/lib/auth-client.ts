@@ -1,0 +1,82 @@
+import { signInSchema, signUpSchema, type SignInInput, type SignUpInput } from "@repo/contracts";
+
+const BASE = process.env["NEXT_PUBLIC_API_URL"] ?? "/api/v1";
+
+type AuthPayload = {
+  success?: boolean;
+  message?: string;
+  code?: string;
+  user?: unknown;
+  session?: unknown;
+  data?: {
+    user?: unknown;
+    session?: unknown;
+  };
+};
+
+export class AuthRequestError extends Error {
+  constructor(
+    public readonly code: string,
+    message = "Não foi possível concluir a autenticação."
+  ) {
+    super(message);
+    this.name = "AuthRequestError";
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+  const payload = (await response.json().catch(() => null)) as AuthPayload | null;
+
+  if (!response.ok) {
+    throw new AuthRequestError(payload?.code ?? "AUTH_ERROR");
+  }
+
+  return payload as T;
+}
+
+export function signUp(input: SignUpInput) {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) throw new AuthRequestError("VALIDATION_ERROR");
+
+  const payload = {
+    ...parsed.data,
+    phone: parsed.data.phone.replace(/\D/g, ""),
+  };
+
+  return request<AuthPayload>("/auth/sign-up/email", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function signIn(input: SignInInput) {
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) throw new AuthRequestError("VALIDATION_ERROR");
+
+  return request<AuthPayload>("/auth/sign-in/email", {
+    method: "POST",
+    body: JSON.stringify(parsed.data),
+  });
+}
+
+export function signOut() {
+  return request<AuthPayload>("/auth/sign-out", { method: "POST" });
+}
+
+export function getSession() {
+  return request<AuthPayload>("/auth/me");
+}
+
+export function getSafeRedirect(fallback = "/") {
+  if (typeof window === "undefined") return fallback;
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next?.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}

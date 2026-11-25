@@ -41,7 +41,14 @@ throwAppError({
   code: "CANNOT_APPLY_DISCOUNT",
   message: "Cannot apply discount to this order.",
   status: 409,
-  error: [{ key: "discount_code", message: "...", regex: "^[A-Z0-9]{5,10}$", validation: "discount_code..." }],
+  error: [
+    {
+      key: "discount_code",
+      message: "...",
+      regex: "^[A-Z0-9]{5,10}$",
+      validation: "discount_code...",
+    },
+  ],
 });
 ```
 
@@ -53,6 +60,27 @@ Validação de entrada usa **nestjs-zod**: DTOs via `createZodDto(schema)` + `ap
 - `apps/web/src/lib/error-form.ts`: `applyApiErrorsToForm(payload, setError)` joga cada `error[]` no field do RHF já traduzido.
 - `apps/web/src/lib/api.ts`: `apiPost()` lança o payload padronizado quando `!res.ok`.
 - Exemplo completo em `apps/web/src/components/discount-form.tsx` (RHF + `zodResolver(applyDiscountSchema)` + dicionário + banner via Zustand).
+
+### Contrato de resposta da API
+
+Endpoints da aplicação sempre respondem com um envelope explícito:
+
+```json
+{ "success": true, "data": { "id": "..." } }
+```
+
+Falhas seguem o envelope padronizado descrito acima:
+
+```json
+{
+  "success": false,
+  "code": "VALIDATION_ERROR",
+  "message": "Validation failed.",
+  "error": []
+}
+```
+
+O interceptor global do Nest envelopa respostas de sucesso que ainda não estejam padronizadas. Rotas de protocolo externo, como `/v1/auth/*` do Better Auth, são explicitamente excluídas desse interceptor.
 
 ## Como rodar
 

@@ -53,3 +53,14 @@ export function isApiError(payload: unknown): payload is ApiErrorPayload {
   const p = payload as Record<string, unknown>;
   return p["success"] === false && typeof p["code"] === "string";
 }
+
+/** Type-guard para respostas de sucesso já envelopadas. */
+export function isApiSuccess<T = unknown>(payload: unknown): payload is ApiSuccessPayload<T> {
+  if (typeof payload !== "object" || payload === null) return false;
+  return (payload as Record<string, unknown>)["success"] === true && "data" in payload;
+}
+
+/** Type-guard para qualquer resposta padronizada da aplicação. */
+export function isApiResponse(payload: unknown): payload is ApiResponse<unknown> {
+  return isApiError(payload) || isApiSuccess(payload);
+}

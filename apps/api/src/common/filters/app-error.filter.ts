@@ -69,16 +69,34 @@ export class AppErrorFilter implements ExceptionFilter {
     // 4) HttpException do Nest
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      const body = exception.getResponse();
+      const code =
+        status === 400
+          ? 'VALIDATION_ERROR'
+          : status === 401
+            ? 'UNAUTHORIZED'
+            : status === 403
+              ? 'FORBIDDEN'
+              : status === 404
+                ? 'NOT_FOUND'
+                : status === 409
+                  ? 'CONFLICT'
+                  : 'INTERNAL_ERROR';
       const payload: ApiErrorPayload = {
         success: false,
-        code: status === 404 ? 'NOT_FOUND' : 'INTERNAL_ERROR',
+        code,
         message:
-          typeof body === 'string'
-            ? body
-            : ((body as Record<string, unknown>)['message'] as string) ??
-              exception.message,
-        error: [],
+          code === 'VALIDATION_ERROR'
+            ? 'Validation failed.'
+            : code === 'UNAUTHORIZED'
+              ? 'Authentication required.'
+              : code === 'FORBIDDEN'
+                ? 'You do not have permission to perform this action.'
+                : code === 'NOT_FOUND'
+                  ? 'Resource not found.'
+                  : code === 'CONFLICT'
+                    ? 'The request conflicts with the current resource state.'
+                    : 'Unexpected error.',
+        error: this.extractHttpErrors(exception, code),
       };
       return res.status(status).json(payload);
     }
@@ -86,5 +104,25 @@ export class AppErrorFilter implements ExceptionFilter {
     // 5) Qualquer outra coisa
     const payload = toApiErrorPayload(exception);
     return res.status(HttpStatus.BAD_REQUEST).json(payload);
+  }
+
+  private extractHttpErrors(
+    exception: HttpException,
+    code: string,
+  ): ApiErrorPayload['error'] {
+    if (code !== 'VALIDATION_ERROR') return [];
+
+    const body = exception.getResponse();
+    const messages =
+      typeof body === 'object' && body !== null
+        ? (body as Record<string, unknown>)['message']
+        : undefined;
+
+    if (!Array.isArray(messages)) return [];
+    return messages.map((message) => ({
+      key: 'root',
+      message: typeof message === 'string' ? message : 'Invalid value.',
+      validation: 'root',
+    }));
   }
 }

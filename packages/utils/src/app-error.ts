@@ -100,14 +100,6 @@ export const Errors = {
 /** Serializa qualquer erro desconhecido para o formato ApiErrorPayload. */
 export function toApiErrorPayload(err: unknown): ApiErrorPayload {
   if (err instanceof AppError) return err.toJSON();
-  if (err instanceof Error) {
-    return {
-      success: false,
-      code: "INTERNAL_ERROR",
-      message: err.message || "Unexpected error.",
-      error: [],
-    };
-  }
   return {
     success: false,
     code: "INTERNAL_ERROR",
