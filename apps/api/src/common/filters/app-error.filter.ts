@@ -103,7 +103,7 @@ export class AppErrorFilter implements ExceptionFilter {
 
     // 5) Qualquer outra coisa
     const payload = toApiErrorPayload(exception);
-    return res.status(HttpStatus.BAD_REQUEST).json(payload);
+    return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(payload);
   }
 
   private extractHttpErrors(

@@ -8,6 +8,7 @@ type AuthPayload = {
   code?: string;
   user?: unknown;
   session?: unknown;
+  url?: string;
   data?: {
     user?: unknown;
     session?: unknown;
@@ -46,10 +47,10 @@ export function signUp(input: SignUpInput) {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) throw new AuthRequestError("VALIDATION_ERROR");
 
-  const payload = {
-    ...parsed.data,
-    phone: parsed.data.phone.replace(/\D/g, ""),
-  };
+  const { phone, ...requiredFields } = parsed.data;
+  const payload = phone
+    ? { ...requiredFields, phone: phone.replace(/\D/g, "") }
+    : requiredFields;
 
   return request<AuthPayload>("/auth/sign-up/email", {
     method: "POST",
@@ -65,6 +66,17 @@ export function signIn(input: SignInInput) {
     method: "POST",
     body: JSON.stringify(parsed.data),
   });
+}
+
+export async function signInWithGoogle(callbackURL = "/") {
+  const redirectURL = new URL(callbackURL, window.location.origin).toString();
+  const payload = await request<AuthPayload>("/auth/sign-in/social", {
+    method: "POST",
+    body: JSON.stringify({ provider: "google", callbackURL: redirectURL }),
+  });
+
+  if (!payload.url) throw new AuthRequestError("AUTH_REDIRECT_ERROR");
+  window.location.assign(payload.url);
 }
 
 export function signOut() {

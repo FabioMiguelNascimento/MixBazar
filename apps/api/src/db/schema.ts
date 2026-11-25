@@ -4,6 +4,7 @@ import {
   timestamp,
   boolean,
   integer,
+  bigint,
 } from 'drizzle-orm/pg-core';
 
 /** Tabelas de domínio (exemplo). */
@@ -28,7 +29,7 @@ export const users = pgTable('users', {
   id: text('id').primaryKey(),
   email: text('email').notNull().unique(),
   name: text('name'),
-  phone: text('phone').notNull(),
+  phone: text('phone'),
   role: text('role').notNull().default('CUSTOMER'),
   emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
@@ -83,4 +84,12 @@ export const verifications = pgTable('verifications', {
   expiresAt: timestamp('expires_at').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+/** Estado persistido do rate limit do Better Auth. */
+export const rateLimits = pgTable('rate_limit', {
+  id: text('id').notNull().unique(),
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('lastRequest', { mode: 'number' }).notNull(),
 });

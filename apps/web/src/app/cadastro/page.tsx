@@ -115,7 +115,6 @@ export default function CadastroPage() {
             placeholder="(DD) 00000-0000"
             value={form.phone}
             onChange={(event) => update("phone", event.target.value)}
-            required
           />
         </Field>
         <Field

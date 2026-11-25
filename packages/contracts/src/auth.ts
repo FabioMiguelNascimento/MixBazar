@@ -4,7 +4,12 @@ import { z } from "zod";
 export const signUpSchema = z.object({
   name: z.string().trim().min(2, "Name must have at least 2 characters."),
   email: z.string().trim().email("Email must be valid."),
-  phone: z.string().trim().min(10, "Phone must have at least 10 characters."),
+  phone: z
+    .string()
+    .trim()
+    .min(10, "Phone must have at least 10 characters.")
+    .optional()
+    .or(z.literal("")),
   password: z.string().min(8, "Password must have at least 8 characters."),
 });
 

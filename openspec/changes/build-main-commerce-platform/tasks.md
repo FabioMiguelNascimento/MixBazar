@@ -9,11 +9,11 @@
 ## 2. Persistência e autenticação
 
 - [x] 2.1 Ajustar o schema Drizzle para Better Auth, perfis de cliente, papéis e índices necessários, gerando e aplicando uma migração em um PostgreSQL local limpo.
-- [ ] 2.2 Configurar Better Auth self-hosted com e-mail e senha, cadastro, login, logout e sessão, verificando os fluxos por testes de integração.
-- [ ] 2.3 Implementar autorização para `CUSTOMER`, `STAFF` e `ADMIN`, verificando que clientes não acessam dados administrativos ou perfis de terceiros.
+- [x] 2.2 Configurar Better Auth self-hosted com e-mail e senha, cadastro, login, logout e sessão, verificando os fluxos por testes de integração.
+- [x] 2.3 Implementar autorização para `CUSTOMER`, `STAFF` e `ADMIN`, verificando que clientes não acessam dados administrativos ou perfis de terceiros.
 - [ ] 2.4 Criar as telas reais de cadastro, login e estado de sessão em `apps/web`, verificando preservação do carrinho/cesta durante autenticação.
-- [ ] 2.5 Criar testes de contrato da API para cadastro, login, sessão, autorização e envelopes de resposta, verificando códigos e payloads sem mensagens internas.
-- [ ] 2.6 Criar testes E2E via navegador para cadastro, login, logout, persistência de sessão, erro de credencial e bloqueio de área administrativa.
+- [x] 2.5 Criar testes de contrato da API para cadastro, login, sessão, autorização e envelopes de resposta, verificando códigos e payloads sem mensagens internas.
+- [x] 2.6 Criar testes E2E via navegador para cadastro, login, logout, persistência de sessão, erro de credencial e bloqueio de área administrativa.
 
 ## 3. Catálogo
 

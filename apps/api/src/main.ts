@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import helmet from 'helmet';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module.js';
 import { AppErrorFilter } from './common/filters/app-error.filter.js';
@@ -7,10 +8,17 @@ import { ApiResponseInterceptor } from './common/interceptors/api-response.inter
 import { Reflector } from '@nestjs/core';
 import type { NextFunction, Request, Response } from 'express';
 import { handleBetterAuthRequest } from './auth/auth.controller.js';
+import { trustedOrigins } from './auth/auth.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { cors: true });
+  const app = await NestFactory.create(AppModule, {
+    cors: {
+      origin: trustedOrigins,
+      credentials: true,
+    },
+  });
   app.setGlobalPrefix('v1');
+  app.use(helmet());
   app.use('/v1/auth', (req: Request, res: Response, next: NextFunction) => {
     if (
       req.path === '/me' ||

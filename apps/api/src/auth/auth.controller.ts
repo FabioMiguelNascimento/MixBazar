@@ -1,4 +1,13 @@
-import { All, Controller, Get, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  All,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { auth } from './auth.js';
 import { AuthGuard, type AuthenticatedRequest } from './auth.guard.js';
@@ -35,10 +44,28 @@ export class AuthController {
     };
   }
 
+  @Get('profile/:userId')
+  @UseGuards(AuthGuard)
+  getProfile(@Param('userId') userId: string, @Req() req: AuthenticatedRequest) {
+    if (userId !== req.auth?.user.id) throw new ForbiddenException();
+
+    return {
+      success: true,
+      data: { user: req.auth.user },
+    };
+  }
+
   @Get('admin-check')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('STAFF', 'ADMIN')
   getAdminCheck() {
+    return { authorized: true };
+  }
+
+  @Get('admin-only-check')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  getAdminOnlyCheck() {
     return { authorized: true };
   }
 

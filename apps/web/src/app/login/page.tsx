@@ -2,13 +2,19 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowSquareOut, EnvelopeSimple, LockKey } from "@phosphor-icons/react";
+import {
+  ArrowRight,
+  ArrowSquareOut,
+  EnvelopeSimple,
+  GoogleLogo,
+  LockKey,
+} from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { AuthRequestError, getSafeRedirect, signIn } from "@/lib/auth-client";
+import { AuthRequestError, getSafeRedirect, signIn, signInWithGoogle } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +22,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleGoogleSignIn() {
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      await signInWithGoogle(getSafeRedirect());
+    } catch {
+      setError("Não foi possível continuar com o Google. Tente novamente em instantes.");
+      setIsSubmitting(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,6 +130,24 @@ export default function LoginPage() {
           <ArrowRight size={17} aria-hidden="true" />
         </Button>
       </form>
+
+      <div className="my-5 flex items-center gap-3 text-xs text-pine/70">
+        <span className="h-px flex-1 bg-border" />
+        <span>ou</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={isSubmitting}
+        className="h-11 w-full"
+        onClick={handleGoogleSignIn}
+      >
+        <GoogleLogo size={18} aria-hidden="true" />
+        Continuar com Google
+      </Button>
     </AuthShell>
   );
 }

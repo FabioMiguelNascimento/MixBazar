@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChartLine, SignOut, UserCircle } from "@phosphor-icons/react";
 import { useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSession, signOut } from "@/lib/auth-client";
 
 type SessionUser = {
@@ -14,13 +14,19 @@ type SessionUser = {
 export default function PageHeader() {
   const [tab, setTab] = useQueryState("tab", { defaultValue: "overview" });
   const [user, setUser] = useState<SessionUser | null>(null);
+  const hasSignedOut = useRef(false);
 
   useEffect(() => {
     let active = true;
     void getSession()
       .then((payload) => {
         const candidate = payload.data?.user ?? payload.user;
-        if (active && typeof candidate === "object" && candidate !== null) {
+        if (
+          active &&
+          !hasSignedOut.current &&
+          typeof candidate === "object" &&
+          candidate !== null
+        ) {
           setUser(candidate as SessionUser);
         }
       })
@@ -34,6 +40,7 @@ export default function PageHeader() {
   }, []);
 
   async function handleSignOut() {
+    hasSignedOut.current = true;
     await signOut().catch(() => undefined);
     setUser(null);
   }
