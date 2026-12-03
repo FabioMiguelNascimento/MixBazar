@@ -38,7 +38,7 @@ export function AuthShell({
 
         <section className="flex items-center justify-center px-6 py-12 md:px-10 md:py-16">
           <div className="w-full max-w-sm">
-            <Link href="/" aria-label="Mix Bazar" className="inline-flex">
+            <Link href="/catalogo" aria-label="Mix Bazar" className="inline-flex">
               <img src="/LogoMix.svg" alt="Mix Bazar" className="h-10 w-auto" />
             </Link>
 

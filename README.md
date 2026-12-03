@@ -1,12 +1,14 @@
 # TCC — Turborepo (web + api + types/contracts/utils)
 
-## Stack (scaffolds oficiais)
+## Stack e módulos principais
 
 - **apps/web**: `create-next-app` (Next 16 + Tailwind v4) + `shadcn init/add` (button, input, label, tooltip, table, chart, card) + nuqs + Zustand + Zod + TanStack Table + TanStack Query + Recharts dentro do ChartContainer do shadcn (o TanStack não tem lib de charts) + React Hook Form + @hookform/resolvers (zod)
 - **apps/api**: `nest new` (NestJS) + nestjs-zod (pipe global) + Drizzle ORM + Postgres + Better Auth
 - **packages/types**: `ApiErrorPayload`, `FieldError`, `ErrorCode`
-- **packages/contracts**: schemas Zod compartilhados (`applyDiscountSchema`)
+- **packages/contracts**: schemas Zod compartilhados para autenticação, catálogo, cesta, solicitações e importações
 - **packages/utils**: `AppError`, `createAppError`, `throwAppError`, `Errors.*`
+
+O backend é um monólito modular NestJS. Os módulos de produção são `catalog`, `baskets`, `orders` e `imports`; o ConnectPlug entra somente por arquivos CSV/XLSX manuais nesta primeira versão.
 
 ## Padrão de erro
 
@@ -94,6 +96,18 @@ pnpm install
 pnpm --filter api db:generate
 pnpm --filter api db:migrate
 pnpm dev                     # web :3000 + api :3001
+```
+
+Para importar uma planilha manualmente, um usuário STAFF/ADMIN envia o arquivo para `POST /v1/imports/connectplug` como multipart, com o campo `dataType=PRODUCTS` ou `dataType=CUSTOMERS` e o campo `file`. Cada execução fica registrada em `GET /v1/imports/connectplug`.
+
+Verificações do monorepo:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm --filter api test
+pnpm --filter web e2e:auth
 ```
 
 Teste rápido: `POST http://localhost:3001/v1/discounts/apply` com `{"orderId":"<uuid>","discountCode":"ERRADO"}` → recebe `CANNOT_APPLY_DISCOUNT`.

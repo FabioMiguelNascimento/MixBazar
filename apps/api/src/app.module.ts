@@ -7,9 +7,19 @@ import { DiscountsController } from './modules/discounts/discounts.controller.js
 import { DiscountsService } from './modules/discounts/discounts.service.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { RolesGuard } from './auth/roles.guard.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { BasketsModule } from './modules/baskets/baskets.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
+import { ImportsModule } from './modules/imports/imports.module.js';
 
 @Module({
-  imports: [DrizzleModule],
+  imports: [
+    DrizzleModule,
+    CatalogModule,
+    BasketsModule,
+    OrdersModule,
+    ImportsModule,
+  ],
   controllers: [AppController, AuthController, DiscountsController],
   providers: [AppService, DiscountsService, AuthGuard, RolesGuard],
 })

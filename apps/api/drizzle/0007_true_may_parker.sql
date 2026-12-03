@@ -1,0 +1,2 @@
+ALTER TABLE "baskets" ADD CONSTRAINT "baskets_status_check" CHECK ("baskets"."status" IN ('ACTIVE', 'ARCHIVED'));--> statement-breakpoint
+ALTER TABLE "carts" ADD CONSTRAINT "carts_status_check" CHECK ("carts"."status" IN ('ACTIVE', 'CONVERTED'));

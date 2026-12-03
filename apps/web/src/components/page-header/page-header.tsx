@@ -68,7 +68,7 @@ export default function PageHeader() {
             {t}
           </button>
         ))}
-        <Link href="/ui" className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
+        <Link href="/catalogo" className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
           UI
         </Link>
         {user ? (

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 
@@ -28,6 +29,8 @@ async function run() {
     await page.waitForURL(`${webUrl}/`);
     await assertAuthenticated(page);
 
+    await runMainJourney(page);
+
     await page.reload();
     await assertAuthenticated(page);
 
@@ -43,6 +46,20 @@ async function run() {
     assert.equal(adminResponse.status(), 403);
     const adminOnlyResponse = await page.request.get(`${webUrl}/api/v1/auth/admin-only-check`);
     assert.equal(adminOnlyResponse.status(), 403);
+
+    const categoriesResponse = await page.request.get(`${webUrl}/api/v1/catalog/categories`);
+    assert.equal(categoriesResponse.status(), 200);
+    assert.equal((await categoriesResponse.json()).success, true);
+    const productsResponse = await page.request.get(
+      `${webUrl}/api/v1/catalog/products?search=flor`
+    );
+    assert.equal(productsResponse.status(), 200);
+    assert.equal((await productsResponse.json()).success, true);
+    const adminCatalogResponse = await page.request.post(
+      `${webUrl}/api/v1/catalog/admin/categories`,
+      { data: { name: "Flores", slug: `flores-${Date.now()}` } }
+    );
+    assert.equal(adminCatalogResponse.status(), 403);
 
     await page.getByRole("button", { name: "Sair" }).evaluate((button) => button.click());
     await page.locator('a[href="/login"]').waitFor();
@@ -62,6 +79,50 @@ async function run() {
   } finally {
     await browser.close();
   }
+}
+
+async function runMainJourney(page) {
+  const productsResponse = await page.request.get(`${webUrl}/api/v1/catalog/products`);
+  assert.equal(productsResponse.status(), 200);
+  const productsPayload = await productsResponse.json();
+  const product = productsPayload.data?.find(
+    (item) =>
+      item.active &&
+      item.available &&
+      !item.variants.some((variant) => variant.active && variant.required),
+  );
+  if (!product) {
+    console.log("Main journey skipped: no product without required options is seeded");
+    return;
+  }
+
+  const cartResponse = await page.request.post(`${webUrl}/api/v1/carts`);
+  assert.equal(cartResponse.status(), 201);
+  const cart = (await cartResponse.json()).data;
+  const addResponse = await page.request.post(`${webUrl}/api/v1/carts/${cart.id}/items`, {
+    data: { productId: product.id, quantity: 1, selectedOptions: [] },
+  });
+  assert.equal(addResponse.status(), 201);
+
+  const orderResponse = await page.request.post(`${webUrl}/api/v1/orders`, {
+    data: { cartId: cart.id },
+  });
+  assert.equal(orderResponse.status(), 201);
+  const order = (await orderResponse.json()).data;
+  assert.equal(order.status, "REQUESTED");
+
+  const firstHandoff = await page.request.get(
+    `${webUrl}/api/v1/orders/${order.id}/whatsapp`,
+  );
+  const secondHandoff = await page.request.get(
+    `${webUrl}/api/v1/orders/${order.id}/whatsapp`,
+  );
+  assert.equal(firstHandoff.status(), 200);
+  assert.equal(secondHandoff.status(), 200);
+  assert.equal(
+    (await firstHandoff.json()).data.whatsappUrl,
+    (await secondHandoff.json()).data.whatsappUrl,
+  );
 }
 
 async function assertAuthenticated(page) {

@@ -1,4 +1,5 @@
 import { signInSchema, signUpSchema, type SignInInput, type SignUpInput } from "@repo/contracts";
+import { mergeVisitorCart } from "@/lib/cart-client";
 
 const BASE = process.env["NEXT_PUBLIC_API_URL"] ?? "/api/v1";
 
@@ -48,13 +49,14 @@ export function signUp(input: SignUpInput) {
   if (!parsed.success) throw new AuthRequestError("VALIDATION_ERROR");
 
   const { phone, ...requiredFields } = parsed.data;
-  const payload = phone
-    ? { ...requiredFields, phone: phone.replace(/\D/g, "") }
-    : requiredFields;
+  const payload = phone ? { ...requiredFields, phone: phone.replace(/\D/g, "") } : requiredFields;
 
   return request<AuthPayload>("/auth/sign-up/email", {
     method: "POST",
     body: JSON.stringify(payload),
+  }).then(async (result) => {
+    await mergeVisitorCart().catch(() => undefined);
+    return result;
   });
 }
 
@@ -65,10 +67,13 @@ export function signIn(input: SignInInput) {
   return request<AuthPayload>("/auth/sign-in/email", {
     method: "POST",
     body: JSON.stringify(parsed.data),
+  }).then(async (result) => {
+    await mergeVisitorCart().catch(() => undefined);
+    return result;
   });
 }
 
-export async function signInWithGoogle(callbackURL = "/") {
+export async function signInWithGoogle(callbackURL = "/catalogo") {
   const redirectURL = new URL(callbackURL, window.location.origin).toString();
   const payload = await request<AuthPayload>("/auth/sign-in/social", {
     method: "POST",
@@ -84,10 +89,13 @@ export function signOut() {
 }
 
 export function getSession() {
-  return request<AuthPayload>("/auth/me");
+  return request<AuthPayload>("/auth/me").then(async (result) => {
+    await mergeVisitorCart().catch(() => undefined);
+    return result;
+  });
 }
 
-export function getSafeRedirect(fallback = "/") {
+export function getSafeRedirect(fallback = "/catalogo") {
   if (typeof window === "undefined") return fallback;
   const next = new URLSearchParams(window.location.search).get("next");
   return next?.startsWith("/") && !next.startsWith("//") ? next : fallback;
